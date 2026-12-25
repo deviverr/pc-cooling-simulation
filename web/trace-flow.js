@@ -1,5 +1,5 @@
-import {cases,caseSpec} from './model.js?v=4';
-import {sampleField,fieldCell} from './flow-solver.js?v=4';
+import {cases,caseSpec} from './model.js?v=5';
+import {sampleField,fieldCell} from './flow-solver.js?v=5';
 const norm=a=>Math.hypot(...a),insideCase=(p,c)=>Math.abs(p[0])<c.w/2&&Math.abs(p[1])<c.h/2&&Math.abs(p[2])<c.d/2;
 const exteriorDistance=(p,c)=>Math.max(Math.abs(p[0])-c.w/2,Math.abs(p[1])-c.h/2,Math.abs(p[2])-c.d/2);
 function integrate(g,start,sign,c,max=400){const path=[start.slice()],v=[0,0,0],mid=[0,0,0],mv=[0,0,0];let p=start.slice(),outside=0,entered=insideCase(p,c),travel=0;for(let step=0;step<max;step++){sampleField(g,p,v);const speed=norm(v);if(speed<Math.max(1e-7,g.maxSpeed*.0004))break;const ds=.055,dt=sign*ds/speed;for(let a=0;a<3;a++)mid[a]=p[a]+v[a]*dt*.5;sampleField(g,mid,mv);const midSpeed=norm(mv);if(midSpeed<1e-8)break;let next=p.map((x,a)=>x+mv[a]*sign*ds/midSpeed);const clear=q=>[.25,.5,.75,1].every(t=>{const id=fieldCell(g,p.map((x,a)=>x+(q[a]-x)*t));return id>=0&&g.permeability[id]>0});let cell=fieldCell(g,next);if(cell<0||!g.permeability[cell]||!clear(next)){let slid=null;for(let axis=0;axis<3;axis++){const q=next.slice();q[axis]=p[axis];const id=fieldCell(g,q);if(id>=0&&g.permeability[id]>0&&clear(q)&&norm(q.map((x,a)=>x-p[a]))>.015){slid=q;break}}if(!slid)break;next=slid;}
