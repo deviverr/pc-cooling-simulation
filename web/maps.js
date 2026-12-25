@@ -1,9 +1,9 @@
-import {caseSpec} from './model.js?v=4';
-import {fieldCell,sampleField} from './flow-solver.js?v=4';
+import {caseSpec} from './model.js?v=5';
+import {fieldCell,sampleField} from './flow-solver.js?v=5';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const palette=t=>{const stops=[[27,53,92],[28,135,181],[64,214,186],[239,204,100],[244,109,69]],v=clamp(t,0,1)*4,i=Math.min(3,Math.floor(v)),f=v-i;return stops[i].map((x,k)=>Math.round(x+(stops[i+1][k]-x)*f));};
 export class FlowMaps{
- constructor(canvas,getState){this.canvas=canvas;this.ctx=canvas.getContext('2d');this.getState=getState;this.field=null;this.canvas.addEventListener('pointermove',e=>this.probe(e));}
+ constructor(canvas,getState){this.canvas=canvas;this.ctx=canvas.getContext('2d');this.getState=getState;this.field=null;for(const type of ['pointermove','pointerdown'])this.canvas.addEventListener(type,e=>this.probe(e));}
  draw(mode='speed',plane='side',slice=40){this.mode=mode;this.plane=plane;this.slice=slice;const ctx=this.ctx,c=this.canvas;c.width=1000;c.height=660;ctx.fillStyle='#111e2b';ctx.fillRect(0,0,c.width,c.height);ctx.font='600 23px Arial';ctx.fillStyle='#d8f3ec';ctx.fillText({speed:'Air speed · relative',pressure:'Pressure · relative',heat:'Heat sources · assumed'}[mode],44,43);ctx.font='13px Arial';ctx.fillStyle='#8eaebb';if(!this.field){ctx.fillText('Run a 3D airflow calculation to generate section maps.',44,85);return;}
  const g=this.field,s=this.getState(),box=caseSpec(s),dims=[box.w,box.h,box.d],axes=plane==='side'?[0,1]:plane==='top'?[0,2]:[2,1],fixed=plane==='side'?2:plane==='top'?1:0,pFixed=(slice/100-.5)*dims[fixed],uMin=-dims[axes[0]]/2-.7,uMax=-uMin,vMin=-dims[axes[1]]/2-.7,vMax=-vMin,left=80,top=95,w=850,h=475;this.geometry={axes,fixed,pFixed,uMin,uMax,vMin,vMax,left,top,w,h};ctx.fillText(`${plane==='side'?'Side XY':plane==='top'?'Top XZ':'Front ZY'} section · ${'XYZ'[fixed]} = ${(pFixed*100).toFixed(0)} mm · ${g.nx} × ${g.ny} × ${g.nz} grid`,44,70);
  let maxPressure=0,maxHeat=0;for(let i=0;i<g.pressure.length;i++){maxPressure=Math.max(maxPressure,Math.abs(g.pressure[i]));maxHeat=Math.max(maxHeat,g.sources[i]);}

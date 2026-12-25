@@ -1,4 +1,4 @@
-import {cases,caseSpec,gpuSpec,fanPose,fanFlow,isLiquid} from './model.js?v=4';
+import {cases,caseSpec,gpuSpec,fanPose,fanFlow,isLiquid} from './model.js?v=5';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function componentLayout(s){const c=caseSpec(s),z=-c.d/2+.5,spec=gpuSpec(s),len=spec.length,gpuH=spec.height,towerDepth=Math.max(.6,s.coolerHeight/100-.25),towerWidth=s.coolerProfile==='dualTower'?1.4:1,towerCenter=z+.1+towerDepth/2;const fans=s.fans.map(f=>{const p=fanPose(f,s);return {position:p.position,direction:p.direction,radius:f.size/200,strength:fanFlow(f,s)/28,type:'case'}});const regions=[];
  if(s.cooler==='tower'){regions.push({min:[-.9-towerWidth/2,.12,z+.1],max:[-.9+towerWidth/2,1.37,z+.1+towerDepth],permeability:.38,heat:s.cpu/110,type:'cpu'});fans.push({position:[-.9+towerWidth/2+.1,.68,towerCenter],direction:[-1,0,0],radius:.47,strength:(s.cpuFan??1400)/1400*1.3,type:'cpu'});}

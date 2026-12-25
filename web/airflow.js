@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {solveFlow} from './flow-solver.js?v=4';
-import {traceRoomFlow} from './trace-flow.js?v=4';
+import {solveFlow} from './flow-solver.js?v=5';
+import {traceRoomFlow} from './trace-flow.js?v=5';
 class PathCurve extends T.Curve{
  constructor(points,distances){super();this.points=points.map(p=>new T.Vector3(p[0],p[1]+.05,p[2]));this.distances=distances;this.length=distances.at(-1);}
  getPoint(t,target=new T.Vector3()){const distance=T.MathUtils.clamp(t,0,1)*this.length;let lo=0,hi=this.distances.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(this.distances[mid]<distance)lo=mid+1;else hi=mid}const j=Math.max(1,lo),a=this.distances[j-1],b=this.distances[j];return target.copy(this.points[j-1]).lerp(this.points[j],b>a?(distance-a)/(b-a):0);}
@@ -11,7 +11,7 @@ class PathCurve extends T.Curve{
 export class Airflow{
  constructor(scene){this.scene=scene;this.group=new T.Group();scene.add(this.group);this.paths=[];this.time=0;this.mode='streams';this.colorMode=0;this.density=14;this.speed=1;this.visible=true;this.revision=0;this.stats=null;this.uniforms={uTime:{value:0},uColorMode:{value:0},uMode:{value:0}};}
  async rebuild(s){const key=JSON.stringify([s.case,s.caseDepth,s.caseHeight,s.caseWidth,s.panel,s.cooler,s.coolerProfile,s.coolerHeight,s.radiatorSize,s.gpu,s.gpuLength,s.gpuSlots,s.cpuFan,s.gpuFan,s.cpu,s.gpuHeat,s.filter,s.fans,this.density]);if(key===this.lastKey&&this.stats){++this.revision;this.worker?.terminate();this.pendingResolve?.(null);this.pendingResolve=null;return this.paths.length;}const revision=++this.revision,snapshot=structuredClone(s),density=this.density;this.worker?.terminate();this.pendingResolve?.(null);const compute=()=>{const g=solveFlow(snapshot);return {...traceRoomFlow(g,snapshot,density),maxSpeed:g.maxSpeed,grid:g}};let data;
- if(typeof Worker==='undefined')data=compute();else data=await new Promise(resolve=>{this.pendingResolve=resolve;let worker;try{worker=new Worker(new URL('./flow-worker.js?v=4',import.meta.url),{type:'module'})}catch{resolve(compute());return;}this.worker=worker;worker.onmessage=e=>{worker.terminate();if(e.data.error){resolve(compute());}else resolve(e.data.result)};worker.onerror=()=>{worker.terminate();resolve(compute())};worker.postMessage({state:snapshot,density});});
+ if(typeof Worker==='undefined')data=compute();else data=await new Promise(resolve=>{this.pendingResolve=resolve;let worker;try{worker=new Worker(new URL('./flow-worker.js?v=5',import.meta.url),{type:'module'})}catch{resolve(compute());return;}this.worker=worker;worker.onmessage=e=>{worker.terminate();if(e.data.error){resolve(compute());}else resolve(e.data.result)};worker.onerror=()=>{worker.terminate();resolve(compute())};worker.postMessage({state:snapshot,density});});
  if(!data||revision!==this.revision)return null;this.pendingResolve=null;this.lastKey=key;this.stats=data.stats;this.grid=data.grid;
  for(const child of [...this.group.children]){child.geometry?.dispose();child.material?.dispose();this.group.remove(child)}this.paths=[];let verts=[],normals=[],uv=[],temperatures=[],speeds=[],kinds=[],indices=[],offset=0;
  for(const path of data.paths){const curve=new PathCurve(path.points,path.distances),segments=Math.min(350,path.points.length-1),g=new T.TubeGeometry(curve,segments,.014,5,false),ps=g.attributes.position,ns=g.attributes.normal,us=g.attributes.uv;this.paths.push({...path,curve});
