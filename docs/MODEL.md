@@ -12,7 +12,7 @@ This is a steady, approximate visualization model. It does not resolve turbulenc
 
 ## Power
 
-Current DC demand is the selected CPU heat assumption plus GPU board heat, board/memory/storage allowances, case fans, and a pump allowance. The design scenario replaces current CPU heat with the greater of current heat and the editable CPU budget. A user-selected reserve determines a planning PSU tier. Wall input divides current DC demand by assumed efficiency. Monthly energy assumes the same current scenario for the entered daily hours over 30 days.
+Current DC demand is the selected CPU heat assumption plus GPU board heat, board/memory/storage allowances, case fans, and a pump allowance. The design scenario replaces current CPU heat with the greater of current heat and the editable CPU budget, and GPU heat with the greater of current heat and the reference power of the selected GPU profile. A custom card has no reference, so its entered heat is used. A user-selected reserve determines a planning PSU tier. Wall input divides current DC demand by assumed efficiency. Monthly energy assumes the same current scenario for the entered daily hours over 30 days.
 
 Fan/pump allowances are generic. CPU TDP is not an electrical measurement; named profiles expose editable planning budgets. GPU board power already includes PCIe slot power. PSU load percentage is design DC demand divided by PSU DC rating. Efficiency is one editable constant, not a measured load-dependent curve. Transient excursions, protection behavior, connector current limits, acoustics, and PSU quality are not modeled.
 

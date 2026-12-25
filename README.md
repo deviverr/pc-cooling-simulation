@@ -36,7 +36,7 @@ There are no npm dependencies or build step. Serve `web/` over HTTP; browser mod
 
 ## Controls
 
-Drag the empty viewport to orbit; use the wheel to zoom. Select a fan to edit it. `G` moves, `R` rotates, `X/Y/Z` constrain an axis, `F` focuses, and Escape cancels an edit. The fan editor also exposes numeric transforms and snapping. Use the on-screen Guide for the full workflow.
+Drag the empty viewport to orbit; use the wheel to zoom. Select a fan to edit it. `G` moves, `R` rotates, `X/Y/Z` constrain an axis, `F` focuses, and Escape deselects the fan. The fan editor also exposes numeric transforms and snapping. Use the on-screen Guide for the full workflow.
 
 ## Accuracy and scope
 
