@@ -13,7 +13,7 @@ First tagged release. The site has been public since October 2026; this version 
 - Resetting a duplicated fan onto a mount already in use later deleted it. It now moves to a free mount.
 - The recommended PSU shrank when an idle load was selected. The design load now keeps the reference power of the chosen GPU profile.
 - The radiator size selector always returned to 240 mm.
-- One edit of a number field took two undo steps; keyboard changes of sliders were not undoable on their own.
+- One edit of a number field took an extra undo step that did nothing; keyboard changes of sliders were not undoable on their own.
 - Ctrl+R was blocked, Space toggled the animation instead of pressing the focused button, and Delete removed a fan from other views. Shortcuts now work on non-Latin keyboard layouts.
 - Any JSON file was accepted as a build and silently replaced the current one.
 - Temperature cards could show values such as 200 °C. They now stop at “>110 °C”.
